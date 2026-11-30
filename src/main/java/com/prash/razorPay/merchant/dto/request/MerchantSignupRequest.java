@@ -9,19 +9,19 @@ public record MerchantSignupRequest(
 
         @NotNull(message = "Name is required")
         @Size(max = 50)
-         String name,
+        String name,
 
-         @Email
-         @NotNull(message = "email is required")
-         String email,
+        @Email
+        @NotNull(message = "email is required")
+        String email,
 
-         @NotNull(message = "password is required")
-         @Size(min = 8, message = "Password should be least 8 characters long")
-         String password,
+        @NotNull(message = "password is required")
+        @Size(min = 8, message = "Password should be least 8 characters long")
+        String password,
 
-         @Size(max = 50, message = "Business name should not be more than 50 characters long")
-         String businessName,
+        @Size(max = 50, message = "Business name should not be more than 50 characters long")
+        String businessName,
 
-         BusinessType businessType
+        BusinessType businessType
 ) {
 }

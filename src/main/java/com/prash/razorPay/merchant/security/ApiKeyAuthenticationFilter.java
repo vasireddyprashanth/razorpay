@@ -1,5 +1,8 @@
 package com.prash.razorPay.merchant.security;
 
+import com.prash.razorPay.common.exception.RateLimitException;
+import com.prash.razorPay.common.ratelimit.RateLimitResult;
+import com.prash.razorPay.common.ratelimit.RateLimiter;
 import com.prash.razorPay.common.util.HashUtil;
 import com.prash.razorPay.merchant.cache.ApiKeyCache;
 import com.prash.razorPay.merchant.cache.ApiKeyCacheEntry;
@@ -13,6 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -38,6 +42,10 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private final ApiKeyRepository apiKeyRepository;
     private final PasswordEncoder passwordEncoder;
     private final ApiKeyCache apiKeyCache;
+    private final RateLimiter rateLimiter;
+
+    @Value("${app.rate-limit.use-case.api-key.requests-per-minute}")
+    private Integer requestPerMinute;
 
     //private final ApiKeyCache apiKeyCache;
    // private final AuthenticatedMerchant authenticatedMerchant;
@@ -72,6 +80,14 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             throw new BadRequestException("Invalid or missing API KEy");
         }
 
+        RateLimitResult result = rateLimiter.check("apikey:" + keyId, requestPerMinute, 60);
+
+        if(!result.isAllowed()){
+            log.warn("Too many requests keyId={}", keyId);
+            throw new RateLimitException("Too many requests", result.retryAfterSeconds());
+        }
+
+
         AuthenticatedMerchant authenticatedMerchant = AuthenticatedMerchant.builder().merchantId(cacheEntry.merchantId()).apiKey(cacheEntry.keyId()).build();
 
         var auth = new UsernamePasswordAuthenticationToken(authenticatedMerchant,null , List.of(new SimpleGrantedAuthority("API_KEY_ROLE")));
@@ -80,8 +96,6 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         AuthenticatedMerchant.builder().merchantId(cacheEntry.merchantId()).apiKey(cacheEntry.keyId()).build();
 
         filterChain.doFilter(request,response);
-
-
 
     }
 

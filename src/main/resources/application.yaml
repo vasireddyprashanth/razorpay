@@ -19,8 +19,8 @@ spring:
     type: redis
   data:
     redis:
-      host: ${REDIS_HOST:gleeful-pacific-aunt-85121.db.redis.io}
-      port: ${REDIS_PORT:10071}
+      host: "::1"
+      port: 6379
       password:
       ssl:
         enabled: false
@@ -55,3 +55,10 @@ logging:
     org.hibernate.orm.core: TRACE
     org.springframework.transaction: DEBUG
     com.prash.razorPay.merchant.service: DEBUG
+
+app:
+  rate-limit:
+    method: fixed
+    use-case:
+      api-key:
+        requests-per-minute: 2

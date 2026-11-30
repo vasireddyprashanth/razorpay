@@ -38,7 +38,6 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public MerchantResponse signup(MerchantSignupRequest request) {
 
-
         if(merchantRepository.existsByEmail(request.email())){
             throw  new DuplicateResourceException("DUPLICATE EMAIL" ,"The merchant with email id  " + request.email() + "already exist" );
         }

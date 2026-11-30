@@ -1,5 +1,6 @@
 package com.prash.razorPay.merchant.cache;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.prash.razorPay.common.enums.Environment;
 import com.prash.razorPay.merchant.entity.Merchant;
 
@@ -17,6 +18,8 @@ public record ApiKeyCacheEntry(
         boolean enabled
 
 ) {
+
+    @JsonIgnore
     public boolean isInGracePeriod(){
         return gracePeriodExpiresAt !=null && LocalDateTime.now().isBefore(gracePeriodExpiresAt);
 

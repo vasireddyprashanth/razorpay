@@ -19,6 +19,7 @@ public class RedisApiKeyCache implements ApiKeyCache{
 
     private final StringRedisTemplate stringRedisTemplate;
     private final ObjectMapper objectMapper;
+
     @Override
     public Optional<ApiKeyCacheEntry> get(String apiKey) {
         try {
@@ -43,6 +44,7 @@ public class RedisApiKeyCache implements ApiKeyCache{
             stringRedisTemplate.opsForValue().set(PREFIX+apiKey,
                     objectMapper.writeValueAsString(apiKeyCacheEntry),
                     TTL);
+            log.info("The Key has been successfully inserted into Redis");
 
         } catch (Exception e) {
             log.warn("API KEY cache set failed, keyId{}", apiKey);

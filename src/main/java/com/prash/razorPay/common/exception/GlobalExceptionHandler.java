@@ -39,4 +39,16 @@ public class GlobalExceptionHandler {
                 ErrorResponse.of("INVALID_STATUS","Cannot convert from the given state")
         );
     }
+
+    @ExceptionHandler(RateLimitException.class)
+    public ResponseEntity<ErrorResponse>handleRateLimitException(RateLimitException ex){
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("X-RateLimit-Remaining", "0")
+                .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+                .body(
+                ErrorResponse.of("RATE_LIMIT_EXCEEDED", ex.getMessage())
+        );
+
+    }
 }

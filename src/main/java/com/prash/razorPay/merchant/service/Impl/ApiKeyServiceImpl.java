@@ -49,12 +49,12 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         String rawSecret=RandomizerUtil.randomBase64(32);//TODO: replace with cryptograhic random hex
         String hex = HashUtil.toSha256Hex(rawSecret);
 
-        ApiKey apiKey=ApiKey.builder()
-                        .merchant(merchant)
-                                .keyId(keyId)
-                                        .keySecretHash(hex)
-                                                .environment(request.environment()).
-                                                            build();
+        ApiKey apiKey = ApiKey.builder()
+                .merchant(merchant)
+                .keyId(keyId)
+                .keySecretHash(hex)
+                .environment(request.environment()).
+                build();
 
         apiKey=  apiKeyRepository.save(apiKey);
 
@@ -75,6 +75,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                 .orElseThrow(() -> new ResourceNotFoundException("ApiKey", keyId));
 
         apiKeyCache.evict(apiKey.getKeyId());
+
 
         apiKey.setEnabled(false);
         apiKeyRepository.save(apiKey);

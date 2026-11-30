@@ -1,14 +1,19 @@
 package com.prash.razorPay.merchant.security;
 
+import com.prash.razorPay.merchant.entity.Merchant;
 import com.prash.razorPay.merchant.security.util.AuthenticatedMerch;
 import com.prash.razorPay.merchant.security.util.JwtUtil;
+import com.zaxxer.hikari.util.Credentials;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.parser.Authorization;
+import org.springframework.data.redis.core.types.Expiration;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -75,3 +80,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     }
 }
+// Incoming Request
+// → Extract Authorization Header
+// → Check Bearer Token
+// → Extract JWT
+// → Verify JWT (Signature, Expiration)
+// → Extract Claims
+// → Extract Merchant ID, Email, Role
+// → Check if SecurityContext Authentication is empty
+// → Create UsernamePasswordAuthenticationToken (Principal, Credentials, Authorities)
+// → Set Authentication in SecurityContextHolder
+// → Continue Filter Chain
+// → Authorization Check
+// → Controller
